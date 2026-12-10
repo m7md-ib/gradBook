@@ -49,7 +49,7 @@ describe('link-preview edge function', () => {
 
     vi.stubGlobal('fetch', respondWith({ ...PREVIEW, expired: true }));
     html = await (await handler(new Request(`${ORIGIN}/api/link-preview?slug=sara-2026`))).text();
-    expect(html).toContain('دفتر — دفتر تخرجك الرقمي');
+    expect(html).toContain('دفتر تخرج إلكتروني في الأردن');
     expect(html).not.toContain('سارة');
   });
 
