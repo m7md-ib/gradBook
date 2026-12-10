@@ -28,6 +28,32 @@
       content="اعمل دفتر تخرج إلكتروني بتصميم فاخر: شارك الرابط أو رمز QR وخلّي أهلك وأصحابك يكتبولك رسائل وذكريات بصفحات بتتقلب متل الدفتر الحقيقي. أحلى هدية تخرج لطلاب الجامعات في الأردن."
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Public pages ship their full text in the HTML for search engines
+      (seo-prerender.ts). People with JavaScript see a short branded splash
+      instead of that plain text until the app takes over; if the app hasn't
+      started after 8s, the text is shown after all.
+    -->
+    <script>
+      document.documentElement.classList.add('js');
+      setTimeout(function () { document.documentElement.classList.remove('js'); }, 8000);
+    </script>
+    <style>
+      html.js [data-prerendered] { visibility: hidden; }
+      html.js body:has([data-prerendered]) { background: #1d1030; }
+      html.js body:has([data-prerendered])::after {
+        content: '📖';
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 44px;
+        animation: daftar-splash 1.4s ease-in-out infinite;
+      }
+      @keyframes daftar-splash { 0%, 100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { html.js body:has([data-prerendered])::after { animation: none; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
