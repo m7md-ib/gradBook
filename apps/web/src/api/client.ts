@@ -59,9 +59,10 @@ interface RetryableConfig extends AxiosRequestConfig {
  * The free API host sleeps when idle and takes up to a minute to wake. While
  * it does, the Vercel proxy answers 502/503/504 or the request times out —
  * that's what made the login page "hang until refresh". Such requests are
- * retried a few times with a growing pause. Only safe ones: reads, plus the
- * auth calls that are harmless to repeat; a message or an order is never
- * resent, since the first attempt may still have gone through.
+ * retried a few times with a growing pause. Only safe ones: reads, updates
+ * that set a value (PATCH/PUT), and the auth calls that are harmless to
+ * repeat; a message or an order is never resent, since the first attempt may
+ * still have gone through.
  */
 const WAKE_STATUSES = new Set([502, 503, 504]);
 const RETRYABLE_WRITES = ['/api/csrf-token', '/api/auth/login', '/api/auth/refresh'];
@@ -74,7 +75,9 @@ function isWakeError(error: unknown): boolean {
 
 function canRetry(config: RetryableConfig): boolean {
   const method = (config.method ?? 'get').toLowerCase();
-  if (method === 'get' || method === 'head') return true;
+  // PATCH/PUT here always set a full value (cover, settings, details…), so
+  // sending one twice leaves the same result.
+  if (['get', 'head', 'patch', 'put'].includes(method)) return true;
   return RETRYABLE_WRITES.some((path) => config.url?.startsWith(path));
 }
 

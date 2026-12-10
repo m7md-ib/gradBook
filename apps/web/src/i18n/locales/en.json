@@ -600,7 +600,8 @@
     "welcomePlaceholder": "e.g. Welcome to my notebook! Write me a memory we shared 💛",
     "showProfilePhoto": "Show the profile photo on the welcome page",
     "saved": "Saved",
-    "subtitle": "Change anything you picked when creating the notebook"
+    "subtitle": "Change anything you picked when creating the notebook",
+    "unsaved": "Unsaved changes"
   },
   "print": {
     "title": "Save notebook as PDF",
