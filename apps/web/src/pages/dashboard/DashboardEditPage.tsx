@@ -274,6 +274,8 @@ function CoverSection({ notebook, graduate }: { notebook: NotebookDto; graduate?
             toast.success(t('edit.saved'));
           } catch (error) {
             toast.error(getApiErrorMessage(error));
+            // Tell the cover editor it didn't save, so it keeps the "unsaved" mark.
+            throw error;
           }
         }}
         saving={updateCover.isPending}

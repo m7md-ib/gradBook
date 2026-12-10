@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useCoverTemplates, useThemes } from '@/hooks/useCatalog';
@@ -93,6 +93,32 @@ export function StepCustomizeCover({
   const [uploading, setUploading] = useState(false);
 
   const [cover, setCover] = useState<WizardState['cover']>(wizard.cover);
+  // What was last saved, to tell when there are changes that would be lost.
+  const [saved, setSaved] = useState(() => JSON.stringify(wizard.cover));
+  const dirty = JSON.stringify(cover) !== saved;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  async function save() {
+    const snapshot = cover;
+    try {
+      await onNext({
+        ...snapshot,
+        templateImageUrl: relevantTemplates.find((tpl) => tpl.slug === snapshot.templateSlug)?.imageUrl,
+      });
+      setSaved(JSON.stringify(snapshot));
+    } catch {
+      // The caller already showed the error; the changes stay marked unsaved.
+    }
+  }
   const theme = themes?.find((th) => th.slug === wizard.themeSlug);
 
   const relevantTemplates = templates?.filter((tpl) => tpl.category === theme?.category) ?? templates ?? [];
@@ -337,17 +363,17 @@ export function StepCustomizeCover({
           ) : (
             <span />
           )}
-          <Button
-            loading={saving}
-            onClick={() =>
-              onNext({
-                ...cover,
-                templateImageUrl: relevantTemplates.find((tpl) => tpl.slug === cover.templateSlug)?.imageUrl,
-              })
-            }
-          >
-            {nextLabel ?? t('common.next')}
-          </Button>
+          <div className="flex items-center gap-3">
+            {dirty && nextLabel && (
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-gold-700">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-gold-500" />
+                {t('edit.unsaved')}
+              </span>
+            )}
+            <Button loading={saving} onClick={() => void save()}>
+              {nextLabel ?? t('common.next')}
+            </Button>
+          </div>
         </div>
       </div>
 

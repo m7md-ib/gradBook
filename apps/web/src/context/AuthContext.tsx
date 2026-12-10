@@ -28,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const meQuery = useQuery({
     queryKey: AUTH_QUERY_KEY,
     queryFn: authService.currentUser,
+    // Not signed in is a normal answer, not worth retrying; the API client
+    // already retries when the server is still waking up.
     retry: false,
     staleTime: 60_000,
     throwOnError: false,

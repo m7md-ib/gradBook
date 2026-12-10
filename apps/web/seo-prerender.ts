@@ -116,5 +116,5 @@ function withPage(
     .replace(/(<meta\s+property="og:title"\s+data-prerender\s+content=")[^"]*(")/, `$1${title}$2`)
     .replace(/(<meta\s+property="og:description"\s+data-prerender\s+content=")[^"]*(")/, `$1${description}$2`)
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
+    .replace('<div id="root"></div>', `<div id="root"><div data-prerendered>${page.body}</div></div>`);
 }
