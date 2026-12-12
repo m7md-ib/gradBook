@@ -287,7 +287,12 @@ export default function DashboardLayout() {
                         )
                       }
                     >
-                      <Icon name={item.icon} className="h-6 w-6" />
+                      <span className="relative">
+                        <Icon name={item.icon} className="h-6 w-6" />
+                        {item === GALLERY && notebook.plan && !notebook.plan.memories && (
+                          <Icon name="lock" className="absolute -bottom-1 h-3.5 w-3.5 rounded-full bg-gold-400 p-0.5 text-ink ltr:-right-2 rtl:-left-2" />
+                        )}
+                      </span>
                       {t(item.short)}
                     </NavLink>
                   </motion.div>

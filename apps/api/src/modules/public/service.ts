@@ -5,6 +5,7 @@ import { getStorageProvider } from '../../storage/index.js';
 import { withExpiryCheck } from '../notebooks/service.js';
 import { resolveCoverImageUrl } from '../notebooks/cover-url.js';
 import { countApprovedMessages } from '../messages/service.js';
+import { countPlanMessages, getNotebookPlan } from '../notebooks/plan.js';
 import { ApiError } from '../../lib/errors.js';
 import { renderPreviewCard } from './link-preview-image.js';
 
@@ -22,9 +23,11 @@ export async function findNotebookBySlug(slug: string) {
 
 export async function buildPublicSummary(notebook: Awaited<ReturnType<typeof findNotebookBySlug>>) {
   const storage = getStorageProvider();
-  const [messageCount, coverImageUrl] = await Promise.all([
+  const [messageCount, coverImageUrl, plan, planMessages] = await Promise.all([
     countApprovedMessages(notebook.id),
     resolveCoverImageUrl(notebook),
+    getNotebookPlan(notebook),
+    countPlanMessages(notebook.id),
   ]);
 
   return {
@@ -44,8 +47,8 @@ export async function buildPublicSummary(notebook: Awaited<ReturnType<typeof fin
     visibility: notebook.visibility,
     approvalMode: notebook.approvalMode,
     allowPhotos: notebook.allowPhotos,
-    allowGallery: notebook.allowGallery,
-    musicEnabled: notebook.musicEnabled,
+    allowGallery: notebook.allowGallery && plan.memories,
+    musicEnabled: notebook.musicEnabled && plan.music,
     musicTrackId: notebook.musicTrackId,
     welcomeMessage: notebook.welcomeMessage,
     showProfilePhoto: notebook.showProfilePhoto,
@@ -62,6 +65,8 @@ export async function buildPublicSummary(notebook: Awaited<ReturnType<typeof fin
       profilePhotoUrl: g.profilePhotoKey ? storage.getPublicUrl(g.profilePhotoKey) : null,
     })),
     messageCount,
+    /** False once the package's message limit is reached. */
+    acceptingMessages: plan.maxMessages === null || planMessages < plan.maxMessages,
   };
 }
 

@@ -11,12 +11,39 @@ import { ChangePasswordCard } from '@/components/ChangePasswordCard';
 import { getApiErrorMessage } from '@/api/client';
 import type { NotebookDto } from '@/types/api';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PlanBadge, UpgradeLink } from '@/components/dashboard/PlanLock';
+import { cn } from '@/lib/cn';
 
-function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleRow({
+  label,
+  checked,
+  onChange,
+  locked,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  /** Not in the notebook's package: shown off and disabled, with an upgrade hint. */
+  locked?: boolean;
+}) {
   return (
-    <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-white/90 px-4 py-3.5 shadow-page ring-1 ring-ink/5">
-      <span className="text-sm font-medium text-ink/80">{label}</span>
-      <input type="checkbox" className="h-5 w-5 accent-maroon-600" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label
+      className={cn(
+        'flex items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3.5 shadow-page ring-1 ring-ink/5',
+        locked ? 'cursor-not-allowed' : 'cursor-pointer',
+      )}
+    >
+      <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink/80">
+        {label}
+        {locked && <PlanBadge />}
+      </span>
+      <input
+        type="checkbox"
+        className="h-5 w-5 accent-maroon-600 disabled:opacity-40"
+        checked={locked ? false : checked}
+        disabled={locked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
     </label>
   );
 }
@@ -110,8 +137,19 @@ export default function DashboardSettingsPage() {
 
       <section className="flex flex-col gap-3">
         <ToggleRow label={t('dashboard.settingsAllowPhotos')} checked={allowPhotos} onChange={setAllowPhotos} />
-        <ToggleRow label={t('dashboard.settingsAllowGallery')} checked={allowGallery} onChange={setAllowGallery} />
-        <ToggleRow label={t('notebook.musicPlay')} checked={musicEnabled} onChange={setMusicEnabled} />
+        <ToggleRow
+          label={t('dashboard.settingsAllowGallery')}
+          checked={allowGallery}
+          onChange={setAllowGallery}
+          locked={notebook.plan ? !notebook.plan.memories : false}
+        />
+        <ToggleRow
+          label={t('notebook.musicPlay')}
+          checked={musicEnabled}
+          onChange={setMusicEnabled}
+          locked={notebook.plan ? !notebook.plan.music : false}
+        />
+        {notebook.plan && (!notebook.plan.memories || !notebook.plan.music) && <UpgradeLink className="self-start" />}
       </section>
 
       <Button loading={updateSettings.isPending} onClick={saveSettings} className="self-start">

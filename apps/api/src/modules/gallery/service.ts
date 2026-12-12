@@ -6,6 +6,7 @@ import { galleryItems, moderationActions } from '../../db/schema/index.js';
 import type { Notebook } from '../../db/schema/notebooks.js';
 import { sanitizePlainText } from '../../lib/sanitize.js';
 import { ApiError } from '../../lib/errors.js';
+import { countGalleryItems, getNotebookPlan, planFeatureError, planLimitError } from '../notebooks/plan.js';
 
 export async function addGalleryItem(
   notebook: Notebook,
@@ -13,8 +14,13 @@ export async function addGalleryItem(
   caption: string | undefined,
   submittedByName: string | undefined,
 ) {
+  const plan = await getNotebookPlan(notebook);
+  if (!plan.memories) throw planFeatureError('معرض الذكريات');
   if (!notebook.allowGallery) {
     throw ApiError.badRequest('معرض الذكريات غير مفعّل لهذا الدفتر');
+  }
+  if (plan.maxGalleryItems !== null && (await countGalleryItems(notebook.id)) >= plan.maxGalleryItems) {
+    throw planLimitError('وصل معرض الذكريات للحد الأقصى من الصور في باقتك.');
   }
 
   const [item] = await db

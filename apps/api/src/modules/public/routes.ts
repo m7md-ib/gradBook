@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getNotebookPlan } from '../notebooks/plan.js';
 import { z } from 'zod';
 import {
   createMessageSchema,
@@ -135,6 +136,11 @@ publicRouter.get(
   asyncHandler(async (req, res) => {
     const notebook = await publicService.findNotebookBySlug(req.params.slug);
     assertViewable(req, notebook);
+    if (!(await getNotebookPlan(notebook)).memories) {
+      const { pageSize = 20 } = req.query as { pageSize?: number };
+      res.json({ items: [], page: 1, pageSize, total: 0, totalPages: 1 });
+      return;
+    }
     const result = await galleryService.listPublicApproved(notebook.id, req.query as any);
     const storage = getStorageProvider();
     res.json({

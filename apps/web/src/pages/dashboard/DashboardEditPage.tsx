@@ -193,9 +193,16 @@ function ClassGraduatesSection({ notebook, graduates }: { notebook: NotebookDto;
             }
           />
         </div>
+      ) : notebook.plan && graduates.length >= notebook.plan.maxGraduates ? (
+        <p className="text-sm font-semibold text-ink/60">{t('plan.graduatesFull', { max: notebook.plan.maxGraduates })}</p>
       ) : (
         <Button variant="outline" className="self-start" onClick={() => setAdding(true)}>
           ➕ {t('edit.addGraduate')}
+          {notebook.plan && (
+            <span className="text-xs font-normal text-ink/45">
+              ({graduates.length}/{notebook.plan.maxGraduates})
+            </span>
+          )}
         </Button>
       )}
     </Card>

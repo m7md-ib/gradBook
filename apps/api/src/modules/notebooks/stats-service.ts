@@ -3,9 +3,11 @@ import type { NotebookStats } from '@daftar/shared';
 import { db } from '../../db/client.js';
 import { messages, analyticsEvents, qrCodes } from '../../db/schema/index.js';
 import { getNotebookForOwner } from './service.js';
+import { getNotebookPlan } from './plan.js';
 
 export async function getNotebookStats(notebookId: string, userId: string): Promise<NotebookStats> {
-  await getNotebookForOwner(notebookId, userId);
+  const notebook = await getNotebookForOwner(notebookId, userId);
+  const plan = await getNotebookPlan(notebook);
 
   const [[messageCounts], [visitorRow], [shareRow], qrRow, [mostActiveRow]] = await Promise.all([
     db
@@ -41,9 +43,10 @@ export async function getNotebookStats(notebookId: string, userId: string): Prom
     totalMessages: messageCounts?.total ?? 0,
     pendingMessages: messageCounts?.pending ?? 0,
     approvedMessages: messageCounts?.approved ?? 0,
-    totalVisitors: visitorRow?.visitors ?? 0,
-    qrScans: qrRow?.scanCount ?? 0,
-    shareClicks: shareRow?.clicks ?? 0,
-    mostActiveDay: mostActiveRow?.day ?? null,
+    totalVisitors: plan.statistics ? visitorRow?.visitors ?? 0 : null,
+    qrScans: plan.statistics ? qrRow?.scanCount ?? 0 : null,
+    shareClicks: plan.statistics ? shareRow?.clicks ?? 0 : null,
+    mostActiveDay: plan.statistics ? mostActiveRow?.day ?? null : null,
+    detailedStatsLocked: !plan.statistics,
   };
 }

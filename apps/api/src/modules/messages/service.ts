@@ -7,6 +7,7 @@ import type { Notebook } from '../../db/schema/notebooks.js';
 import { sanitizePlainText } from '../../lib/sanitize.js';
 import { containsProfanity } from '../../lib/profanity.js';
 import { ApiError } from '../../lib/errors.js';
+import { countPlanMessages, getNotebookPlan, planLimitError } from '../notebooks/plan.js';
 import { assignPageNumber } from './pagination.js';
 import { getStorageProvider } from '../../storage/index.js';
 
@@ -37,6 +38,11 @@ export async function createMessage(
   const body = sanitizePlainText(input.body);
 
   if (!body) throw ApiError.badRequest('لا يمكن إرسال رسالة فارغة');
+
+  const plan = await getNotebookPlan(notebook);
+  if (plan.maxMessages !== null && (await countPlanMessages(notebook.id)) >= plan.maxMessages) {
+    throw planLimitError('وصل هذا الدفتر للحد الأقصى من الرسائل في باقته.');
+  }
 
   const recentDuplicate = await db.query.messages.findFirst({
     where: and(

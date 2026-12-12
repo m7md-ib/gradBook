@@ -222,7 +222,7 @@ export default function PublicNotebookPage() {
             pages,
             currentIndex: pageIndex,
             onIndexChange: setPageIndex,
-            onWriteClick: openWrite,
+            onWriteClick: notebook.acceptingMessages === false ? undefined : openWrite,
           }}
           // Header on top, page controls and the pinned "write" button below.
           reservedHeight="17.5rem"
@@ -260,7 +260,19 @@ export default function PublicNotebookPage() {
       </div>
 
       <AnimatePresence>
-        {bookOpened && !writeOpen && (
+        {bookOpened && !writeOpen && notebook.acceptingMessages === false && (
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-4"
+            style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+          >
+            <div className="w-full max-w-sm rounded-2xl bg-night-800/95 px-4 py-3.5 text-center text-sm font-semibold text-gold-100 shadow-book">
+              💛 {t('notebook.messagesFull')}
+            </div>
+          </motion.div>
+        )}
+        {bookOpened && !writeOpen && notebook.acceptingMessages !== false && (
           <motion.div
             initial={{ y: 120, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { getNotebookPlan, planLimitError } from './plan.js';
 import { slugify, type GraduateInfoInput, type UpdateGraduateInput } from '@daftar/shared';
 import { db } from '../../db/client.js';
 import { graduates, notebooks } from '../../db/schema/index.js';
@@ -36,8 +37,9 @@ export async function addGraduate(notebookId: string, userId: string, input: Gra
   }
 
   const currentCount = (await listGraduates(notebookId)).length;
-  if (currentCount >= MAX_CLASS_GRADUATES) {
-    throw ApiError.badRequest('تم الوصول للحد الأقصى لعدد المتخرجين في هذا الدفتر');
+  const { maxGraduates } = await getNotebookPlan(notebook);
+  if (currentCount >= Math.min(maxGraduates, MAX_CLASS_GRADUATES)) {
+    throw planLimitError(`باقتك بتسمح بـ ${maxGraduates} متخرج كحد أقصى.`);
   }
 
   const slug = await uniqueGraduateSlug(notebookId, input.fullName);

@@ -12,8 +12,11 @@ export function StepPackage({
   onSubmit,
   onBack,
   submitting,
+  currentPackageSlug,
 }: {
   notebookType: 'individual' | 'class';
+  /** Marks the package the notebook already has (upgrade page). */
+  currentPackageSlug?: string;
   selectedPackageId: string | null;
   onSelect: (id: string) => void;
   onSubmit: () => void;
@@ -43,6 +46,11 @@ export function StepPackage({
                 : 'border-ink/10 bg-white hover:border-ink/25',
             )}
           >
+            {currentPackageSlug === pkg.slug && (
+              <span className="absolute -top-3 rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-white shadow ltr:left-4 rtl:right-4">
+                {t('plan.yourPlan')}
+              </span>
+            )}
             {selectedPackageId === pkg.id && (
               <span className="absolute top-4 flex h-7 w-7 items-center justify-center rounded-full bg-maroon-600 text-sm text-white shadow-md ltr:right-4 rtl:left-4">
                 ✓

@@ -111,6 +111,8 @@ export interface NotebookDto {
   allowPhotos: boolean;
   allowGallery: boolean;
   musicEnabled: boolean;
+  /** What the notebook's package allows, with current usage (owner reads only). */
+  plan?: NotebookPlanDto;
   musicTrackId: string | null;
   welcomeMessage: string | null;
   showProfilePhoto: boolean;
@@ -168,6 +170,8 @@ export interface PublicNotebook {
   expiresAt: string | null;
   graduates: PublicGraduate[];
   messageCount: number;
+  /** False once the package's message limit is reached. */
+  acceptingMessages?: boolean;
 }
 
 export interface ExpiredNotebookView {
@@ -239,10 +243,28 @@ export interface NotebookStats {
   totalMessages: number;
   pendingMessages: number;
   approvedMessages: number;
-  totalVisitors: number;
-  qrScans: number;
-  shareClicks: number;
+  /** null when the package doesn't include detailed statistics. */
+  totalVisitors: number | null;
+  qrScans: number | null;
+  shareClicks: number | null;
   mostActiveDay: string | null;
+  detailedStatsLocked: boolean;
+}
+
+export interface NotebookPlanDto {
+  tier: 'basic' | 'premium' | 'class' | string;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  features: string[];
+  maxMessages: number | null;
+  maxGalleryItems: number | null;
+  maxGraduates: number;
+  music: boolean;
+  memories: boolean;
+  statistics: boolean;
+  messagesUsed: number;
+  galleryUsed: number;
 }
 
 export interface PaymentDto {
