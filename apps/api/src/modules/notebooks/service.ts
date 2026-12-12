@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { getNotebookPlan, planWithUsage } from './plan.js';
 import {
   NOTEBOOK_DURATION_DAYS,
   type CoverCustomizationInput,
@@ -88,10 +89,12 @@ export async function listMyNotebooks(ownerUserId: string) {
   return Promise.all(
     rows.map(async (row) => {
       const notebook = withExpiryCheck(row);
+      const [coverImageUrl, plan] = await Promise.all([resolveCoverImageUrl(notebook), planWithUsage(notebook)]);
       return {
         ...notebook,
-        coverImageUrl: await resolveCoverImageUrl(notebook),
+        coverImageUrl,
         graduates: notebook.graduates.map(withGraduatePhotoUrl),
+        plan,
       };
     }),
   );
@@ -112,8 +115,8 @@ export async function getNotebookForOwner(id: string, userId: string, isAdmin = 
  *  single "fetch this notebook" read path the dashboard/wizard render from. */
 export async function getNotebookForOwnerWithCoverUrl(id: string, userId: string, isAdmin = false) {
   const notebook = await getNotebookForOwner(id, userId, isAdmin);
-  const coverImageUrl = await resolveCoverImageUrl(notebook);
-  return { ...notebook, coverImageUrl, graduates: notebook.graduates.map(withGraduatePhotoUrl) };
+  const [coverImageUrl, plan] = await Promise.all([resolveCoverImageUrl(notebook), planWithUsage(notebook)]);
+  return { ...notebook, coverImageUrl, graduates: notebook.graduates.map(withGraduatePhotoUrl), plan };
 }
 
 /** Title and theme ("cover style") — the two things picked at creation that had no edit path. */
@@ -173,7 +176,10 @@ export async function setCoverImage(notebookId: string, userId: string, coverIma
 }
 
 export async function updateSettings(notebookId: string, userId: string, input: NotebookSettingsInput) {
-  await getNotebookForOwner(notebookId, userId);
+  const notebook = await getNotebookForOwner(notebookId, userId);
+  // Features outside the package stay off whatever the form sent; the
+  // dashboard shows them locked.
+  const plan = await getNotebookPlan(notebook);
 
   const needsAccessCode = input.visibility !== 'public';
   const accessCode = needsAccessCode ? input.accessCode ?? generateAccessCode() : null;
@@ -185,8 +191,8 @@ export async function updateSettings(notebookId: string, userId: string, input: 
       accessCode,
       approvalMode: input.approvalMode,
       allowPhotos: input.allowPhotos,
-      allowGallery: input.allowGallery,
-      musicEnabled: input.musicEnabled,
+      allowGallery: input.allowGallery && plan.memories,
+      musicEnabled: input.musicEnabled && plan.music,
       musicTrackId: input.musicTrackId ?? null,
       updatedAt: new Date(),
     })

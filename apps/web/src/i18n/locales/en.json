@@ -343,7 +343,8 @@
     "shareWithOthers": "Invite others to write too",
     "makeYourOwn": "Make your own graduation notebook",
     "makeYourOwnShort": "Make yours",
-    "makeYourOwnHint": "Five minutes, and pages from everyone you love"
+    "makeYourOwnHint": "Five minutes, and pages from everyone you love",
+    "messagesFull": "This notebook is full of love! It can’t take new messages."
   },
   "dashboard": {
     "welcomeBack": "Welcome back",
@@ -618,5 +619,20 @@
     "3_months": "for 3 months",
     "1_year": "for 1 year",
     "lifetime": "lifetime"
+  },
+  "plan": {
+    "premiumOnly": "Premium",
+    "upgrade": "Upgrade your plan",
+    "upgradeToPremium": "Upgrade to Premium",
+    "upgradeTitle": "Upgrade your plan",
+    "currentPlan": "Current plan: {{name}}",
+    "yourPlan": "Your plan",
+    "badge": "{{name}} plan",
+    "galleryLockedTitle": "The memory gallery is a Premium feature",
+    "galleryLockedText": "Add your memory photos on their own pages at the end of the notebook, and let visitors share theirs too.",
+    "galleryUsage": "Gallery photos",
+    "messagesUsage": "Messages used in your plan",
+    "upgradeForUnlimited": "Upgrade for unlimited messages",
+    "graduatesFull": "You reached your plan limit ({{max}} graduates)."
   }
 }

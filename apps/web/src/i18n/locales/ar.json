@@ -343,7 +343,8 @@
     "shareWithOthers": "خلّي غيرك يكتب كمان",
     "makeYourOwn": "اعمل دفتر تخرجك إنت كمان",
     "makeYourOwnShort": "اعمل دفترك",
-    "makeYourOwnHint": "خمس دقايق وبتصير عندك صفحات من كل حبايبك"
+    "makeYourOwnHint": "خمس دقايق وبتصير عندك صفحات من كل حبايبك",
+    "messagesFull": "الدفتر امتلأ برسائل الحب! ما عاد في مجال لرسائل جديدة."
   },
   "dashboard": {
     "welcomeBack": "أهلاً بعودتك",
@@ -618,5 +619,20 @@
     "3_months": "لمدة 3 أشهر",
     "1_year": "لمدة سنة",
     "lifetime": "مدى الحياة"
+  },
+  "plan": {
+    "premiumOnly": "مميزة",
+    "upgrade": "رقّي باقتك",
+    "upgradeToPremium": "رقّي للباقة المميزة",
+    "upgradeTitle": "رقّي باقتك",
+    "currentPlan": "باقتك الحالية: {{name}}",
+    "yourPlan": "باقتك الحالية",
+    "badge": "باقة {{name}}",
+    "galleryLockedTitle": "معرض الذكريات بالباقة المميزة",
+    "galleryLockedText": "أضف صور ذكرياتك بصفحات خاصة بآخر الدفتر، وخلّي زوارك يشاركوا صورهم كمان.",
+    "galleryUsage": "صور المعرض",
+    "messagesUsage": "الرسائل المستخدمة من باقتك",
+    "upgradeForUnlimited": "رقّي لرسائل بلا حد",
+    "graduatesFull": "وصلت للحد الأقصى ({{max}} متخرج) بباقتك."
   }
 }

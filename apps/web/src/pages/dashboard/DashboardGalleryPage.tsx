@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { getApiErrorMessage } from '@/api/client';
 import type { NotebookDto } from '@/types/api';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PlanLockedCard, UsageBar } from '@/components/dashboard/PlanLock';
 
 export default function DashboardGalleryPage() {
   const { notebook } = useOutletContext<{ notebook: NotebookDto }>();
@@ -22,11 +23,23 @@ export default function DashboardGalleryPage() {
     }
   }
 
+  if (notebook.plan && !notebook.plan.memories) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader icon="image" title={t('dashboard.galleryTitle')} subtitle={t('dashboard.gallerySubtitle')} />
+        <PlanLockedCard title={t('plan.galleryLockedTitle')} description={t('plan.galleryLockedText')} />
+      </div>
+    );
+  }
+
   if (isLoading) return <PageSpinner />;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader icon="image" title={t('dashboard.galleryTitle')} subtitle={t('dashboard.gallerySubtitle')} />
+      {notebook.plan?.maxGalleryItems != null && (
+        <UsageBar used={notebook.plan.galleryUsed} max={notebook.plan.maxGalleryItems} label={t('plan.galleryUsage')} />
+      )}
 
       {data?.items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl bg-white/70 px-6 py-14 text-center shadow-page">

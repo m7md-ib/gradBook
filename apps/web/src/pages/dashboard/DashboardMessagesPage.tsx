@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useFeatureMessage, useModerateMessage, useOwnerMessages } from '@/hooks/useMessages';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { UpgradeLink, UsageBar } from '@/components/dashboard/PlanLock';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { formatRelativeDay } from '@/lib/format';
 import { getApiErrorMessage } from '@/api/client';
@@ -104,6 +105,15 @@ export default function DashboardMessagesPage() {
           </Link>
         }
       />
+
+      {notebook.plan?.maxMessages != null && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-white/85 p-4 shadow-page ring-1 ring-ink/5">
+          <UsageBar used={notebook.plan.messagesUsed} max={notebook.plan.maxMessages} label={t('plan.messagesUsage')} />
+          {notebook.plan.messagesUsed >= notebook.plan.maxMessages * 0.8 && (
+            <UpgradeLink className="self-start">{t('plan.upgradeForUnlimited')}</UpgradeLink>
+          )}
+        </div>
+      )}
 
       <div className="relative">
         <Icon name="search" className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-y-1/2 text-ink/35 ltr:left-4 rtl:right-4" />

@@ -2,10 +2,12 @@ export interface NotebookStats {
   totalMessages: number;
   pendingMessages: number;
   approvedMessages: number;
-  totalVisitors: number;
-  qrScans: number;
-  shareClicks: number;
+  /** null when the notebook's package doesn't include detailed statistics. */
+  totalVisitors: number | null;
+  qrScans: number | null;
+  shareClicks: number | null;
   mostActiveDay: string | null;
+  detailedStatsLocked: boolean;
 }
 
 export interface JwtAccessPayload {

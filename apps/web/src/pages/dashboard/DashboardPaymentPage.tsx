@@ -32,11 +32,22 @@ export default function DashboardPaymentPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader icon="card" title={notebook.status === 'expired' ? t('checkout.renewTitle') : t('checkout.choosePackageTitle')} />
+      <PageHeader
+        icon="card"
+        title={
+          notebook.status === 'expired'
+            ? t('checkout.renewTitle')
+            : notebook.status === 'active'
+              ? t('plan.upgradeTitle')
+              : t('checkout.choosePackageTitle')
+        }
+        subtitle={notebook.status === 'active' && notebook.plan ? t('plan.currentPlan', { name: notebook.plan.nameAr }) : undefined}
+      />
       <div className="rounded-3xl border border-ink/5 bg-white/85 p-5 shadow-page sm:p-6">
         <StepPackage
           notebookType={notebook.type === 'class' ? 'class' : 'individual'}
           selectedPackageId={packageId}
+          currentPackageSlug={notebook.status === 'active' ? notebook.plan?.slug : undefined}
           onSelect={setPackageId}
           onSubmit={submit}
           onBack={() => navigate('/dashboard')}

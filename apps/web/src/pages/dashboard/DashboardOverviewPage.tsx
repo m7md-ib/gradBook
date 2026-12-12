@@ -8,6 +8,7 @@ import { CoverRenderer } from '@/components/notebook';
 import { useThemes } from '@/hooks/useCatalog';
 import { useNotebookStats } from '@/hooks/useNotebook';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { PlanBadge } from '@/components/dashboard/PlanLock';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { NotebookDto } from '@/types/api';
@@ -110,6 +111,15 @@ export default function DashboardOverviewPage() {
           <div className="min-w-0 flex-1 pt-1">
             <p className="text-sm text-white/70">{t('dashboard.welcomeBack')} 👋</p>
             <h1 className="mt-0.5 font-heading-auto text-2xl font-bold leading-tight text-gold-100 sm:text-3xl">{firstName}</h1>
+            {notebook.plan && (
+              <Link
+                to="/dashboard/payment"
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-100 ring-1 ring-white/20"
+              >
+                <Icon name="sparkles" className="h-3 w-3" />
+                {t('plan.badge', { name: notebook.plan.nameAr })}
+              </Link>
+            )}
             <p className="mt-2 text-xs text-white/60">
               {notebook.expiresAt
                 ? t('dashboard.notebookExpiresOn', { date: formatDate(notebook.expiresAt, i18n.language) })
@@ -162,23 +172,41 @@ export default function DashboardOverviewPage() {
       <section>
         <h2 className="mb-3 font-heading-auto text-lg font-bold text-ink">{t('dashboard.statsTitle')}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {STATS.map((s, i) => (
-            <motion.div
-              key={s.key}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.06 }}
-              className="relative overflow-hidden rounded-2xl bg-white/85 p-4 shadow-page ring-1 ring-ink/5"
-            >
-              <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm', s.tint)}>
-                <Icon name={s.icon} className="h-[18px] w-[18px]" />
-              </span>
-              <div className="mt-3 text-3xl font-bold tabular-nums text-ink">
-                <CountUp value={stats?.[s.key]} />
-              </div>
-              <div className="text-xs text-ink/55">{t(s.labelKey)}</div>
-            </motion.div>
-          ))}
+          {STATS.map((s, i) => {
+            const value = stats?.[s.key];
+            // Detailed numbers (visitors, QR scans) come back null on the basic package.
+            const locked = value === null;
+            const limit = s.key === 'totalMessages' ? notebook.plan?.maxMessages : null;
+            return (
+              <motion.div
+                key={s.key}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.06 }}
+                className="relative overflow-hidden rounded-2xl bg-white/85 p-4 shadow-page ring-1 ring-ink/5"
+              >
+                <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm', s.tint, locked && 'opacity-40')}>
+                  <Icon name={s.icon} className="h-[18px] w-[18px]" />
+                </span>
+                {locked ? (
+                  <Link to="/dashboard/payment" className="mt-3 block">
+                    <PlanBadge />
+                    <div className="mt-1.5 text-xs text-ink/55">{t(s.labelKey)}</div>
+                  </Link>
+                ) : (
+                  <>
+                    <div className="mt-3 text-3xl font-bold tabular-nums text-ink">
+                      <span dir="ltr" className="inline-block">
+                        <CountUp value={value ?? undefined} />
+                        {limit != null && <span className="text-sm font-semibold text-ink/40"> / {limit}</span>}
+                      </span>
+                    </div>
+                    <div className="text-xs text-ink/55">{t(s.labelKey)}</div>
+                  </>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 
