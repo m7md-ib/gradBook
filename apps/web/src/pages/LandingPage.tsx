@@ -493,7 +493,7 @@ export default function LandingPage() {
                   )}
                   <h3 className="font-heading-auto text-2xl font-bold">{isAr ? pkg.nameAr : pkg.nameEn}</h3>
                   <p className={cn('text-4xl font-bold', featured ? 'text-gold-200' : 'text-maroon-700')}>
-                    {formatCurrency(pkg.priceCents, pkg.currency, i18n.language)}
+                    {pkg.priceCents === 0 ? t('plan.free') : formatCurrency(pkg.priceCents, pkg.currency, i18n.language)}
                     <span className={cn('ms-2 text-sm font-medium', featured ? 'text-white/70' : 'text-ink/50')}>
                       {t(`packageDuration.${pkg.duration}`, '')}
                     </span>

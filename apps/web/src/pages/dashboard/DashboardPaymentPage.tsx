@@ -24,7 +24,7 @@ export default function DashboardPaymentPage() {
     if (!packageId) return;
     try {
       const { order } = await createOrder.mutateAsync({ notebookId: notebook.id, packageId });
-      navigate(`/checkout/${order.id}`);
+      navigate(order.status === 'paid' ? `/checkout/success?orderId=${order.id}` : `/checkout/${order.id}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }

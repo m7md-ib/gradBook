@@ -27,6 +27,9 @@ export async function createOrder(userId: string, userEmail: string, input: Crea
     throw ApiError.badRequest('الدفاتر الجماعية تتطلب باقة "الدفعة"');
   }
 
+  // A free package has nothing to pay or confirm: the notebook goes live now.
+  if (pkg.priceCents === 0) return activateFreeOrder(userId, notebook, pkg);
+
   const provider = getPaymentProvider();
 
   // With manual transfers the buyer may already have sent money quoting an
@@ -90,6 +93,51 @@ export async function createOrder(userId: string, userEmail: string, input: Crea
   });
 
   return { order, checkout };
+}
+
+async function activateFreeOrder(
+  userId: string,
+  notebook: { id: string; status: string },
+  pkg: { id: string; priceCents: number; currency: string },
+) {
+  // A live notebook is either already on the free plan or on a paid one it
+  // would lose, so the free package only starts a draft or an expired notebook.
+  if (notebook.status === 'active') throw ApiError.conflict('دفترك مفعّل أصلاً، ولا حاجة للباقة المجانية.');
+
+  const stale = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(and(eq(orders.notebookId, notebook.id), eq(orders.userId, userId), eq(orders.status, 'pending')));
+  if (stale.length > 0) {
+    const ids = stale.map((o) => o.id);
+    await db.update(orders).set({ status: 'cancelled', updatedAt: new Date() }).where(inArray(orders.id, ids));
+    await db.update(payments).set({ status: 'cancelled', updatedAt: new Date() }).where(inArray(payments.orderId, ids));
+  }
+
+  const [order] = await db
+    .insert(orders)
+    .values({ userId, notebookId: notebook.id, packageId: pkg.id, status: 'pending', amountCents: 0, currency: pkg.currency })
+    .returning();
+  if (!order) throw ApiError.internal();
+  await db.insert(payments).values({
+    orderId: order.id,
+    provider: 'manual',
+    providerReference: 'FREE',
+    status: 'pending',
+    amountCents: 0,
+    currency: pkg.currency,
+  });
+
+  const paid = await finalizePayment(order.id, {
+    orderId: order.id,
+    providerReference: 'FREE',
+    status: PaymentStatus.SUCCEEDED,
+    rawPayload: { free: true },
+  });
+  return {
+    order: paid ?? order,
+    checkout: { redirectUrl: `${env.APP_URL}/checkout/success?orderId=${order.id}`, providerReference: 'FREE' },
+  };
 }
 
 export async function getOrder(orderId: string, userId: string, isAdmin = false) {

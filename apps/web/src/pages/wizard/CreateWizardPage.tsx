@@ -103,7 +103,7 @@ export default function CreateWizardPage() {
     if (!wizard.notebookId || !wizard.packageId) return;
     try {
       const { order } = await createOrder.mutateAsync({ notebookId: wizard.notebookId, packageId: wizard.packageId });
-      navigate(`/checkout/${order.id}`);
+      navigate(order.status === 'paid' ? `/checkout/success?orderId=${order.id}` : `/checkout/${order.id}`);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }

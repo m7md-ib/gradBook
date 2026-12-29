@@ -29,6 +29,10 @@ export function StepPackage({
   if (isLoading) return <PageSpinner />;
 
   const available = packages?.filter((p) => (notebookType === 'class' ? p.tier === 'class' : p.tier !== 'class')) ?? [];
+  // On the upgrade page the notebook is already live, so the free package has nothing to add.
+  const unavailable = (pkg: { priceCents: number }) => Boolean(currentPackageSlug) && pkg.priceCents === 0;
+  const selected = available.find((p) => p.id === selectedPackageId);
+  const selectedIsFree = selected?.priceCents === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,8 +43,9 @@ export function StepPackage({
             type="button"
             key={pkg.id}
             onClick={() => onSelect(pkg.id)}
+            disabled={unavailable(pkg)}
             className={cn(
-              'relative flex flex-col gap-3 rounded-3xl border-2 p-6 text-start transition-all active:scale-[0.99]',
+              'relative flex flex-col gap-3 rounded-3xl border-2 p-6 text-start transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50',
               selectedPackageId === pkg.id
                 ? 'border-maroon-600 bg-gradient-to-br from-maroon-50 to-white shadow-page-lg ring-4 ring-maroon-100'
                 : 'border-ink/10 bg-white hover:border-ink/25',
@@ -60,7 +65,7 @@ export function StepPackage({
               {i18n.language === 'ar' ? pkg.nameAr : pkg.nameEn}
             </h4>
             <p className="text-2xl font-bold text-maroon-700">
-              {formatCurrency(pkg.priceCents, pkg.currency, i18n.language)}
+              {pkg.priceCents === 0 ? t('plan.free') : formatCurrency(pkg.priceCents, pkg.currency, i18n.language)}
               <span className="ms-2 text-sm font-medium text-ink/50">{t(`packageDuration.${pkg.duration}`, '')}</span>
             </p>
             <p className="text-sm text-ink/60">{i18n.language === 'ar' ? pkg.descriptionAr : pkg.descriptionEn}</p>
@@ -79,8 +84,8 @@ export function StepPackage({
         <Button variant="outline" onClick={onBack}>
           {t('common.back')}
         </Button>
-        <Button loading={submitting} disabled={!selectedPackageId} onClick={onSubmit}>
-          {t('common.continue')}
+        <Button loading={submitting} disabled={!selected || unavailable(selected)} onClick={onSubmit}>
+          {selectedIsFree ? t('plan.activateFree') : t('common.continue')}
         </Button>
       </div>
     </div>
