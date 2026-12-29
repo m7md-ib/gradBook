@@ -633,6 +633,8 @@
     "galleryUsage": "صور المعرض",
     "messagesUsage": "الرسائل المستخدمة من باقتك",
     "upgradeForUnlimited": "رقّي لرسائل بلا حد",
-    "graduatesFull": "وصلت للحد الأقصى ({{max}} متخرج) بباقتك."
+    "graduatesFull": "وصلت للحد الأقصى ({{max}} متخرج) بباقتك.",
+    "free": "مجانًا",
+    "activateFree": "فعّل دفترك مجانًا"
   }
 }

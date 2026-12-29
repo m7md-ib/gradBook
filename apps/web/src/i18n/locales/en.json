@@ -633,6 +633,8 @@
     "galleryUsage": "Gallery photos",
     "messagesUsage": "Messages used in your plan",
     "upgradeForUnlimited": "Upgrade for unlimited messages",
-    "graduatesFull": "You reached your plan limit ({{max}} graduates)."
+    "graduatesFull": "You reached your plan limit ({{max}} graduates).",
+    "free": "Free",
+    "activateFree": "Activate for free"
   }
 }
