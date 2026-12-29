@@ -567,7 +567,10 @@
     "choosePackageTitle": "Choose a package to activate your notebook",
     "renewTitle": "Renew your notebook",
     "staleTitle": "This order is no longer valid",
-    "staleDesc": "Payment options changed since this order was created. Choose your package again to get the payment details and a new order reference."
+    "staleDesc": "Payment options changed since this order was created. Choose your package again to get the payment details and a new order reference.",
+    "upgradeTitle": "Upgrade request: {{package}}",
+    "sendUpgradeRequest": "Send the upgrade request on WhatsApp",
+    "upgradeMessage": "Hi, I want to upgrade my notebook to the {{package}} package ({{amount}}). Order number: {{reference}}. Email: {{email}}"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -635,6 +638,9 @@
     "upgradeForUnlimited": "Upgrade for unlimited messages",
     "graduatesFull": "You reached your plan limit ({{max}} graduates).",
     "free": "Free",
-    "activateFree": "Activate for free"
+    "activateFree": "Activate for free",
+    "upgradeCardTitle": "Upgrade your notebook to {{name}}",
+    "upgradeCardPrice": "Your messages and design stay as they are. Price: {{price}}",
+    "upgradeCardCta": "Request the upgrade"
   }
 }

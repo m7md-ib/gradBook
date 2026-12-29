@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Navbar } from '@/components/layout/Navbar';
@@ -102,6 +102,7 @@ function ManualCheckout({ order, instructions }: { order: OrderDto; instructions
   const reference = order.payments?.[0]?.providerReference ?? '';
   const amount = formatCurrency(order.amountCents, order.currency, i18n.language);
   const packageName = order.package ? (i18n.language === 'en' ? order.package.nameEn : order.package.nameAr) : null;
+  const upgrade = useSearchParams()[0].get('upgrade') === '1';
 
   if (order.status === 'failed' || order.status === 'cancelled') {
     const failed = order.status === 'failed';
@@ -130,11 +131,15 @@ function ManualCheckout({ order, instructions }: { order: OrderDto; instructions
     );
   }
 
-  const receiptText = t('checkout.receiptMessage', { amount, reference, email: user?.email ?? '' });
+  const receiptText = upgrade
+    ? t('checkout.upgradeMessage', { package: packageName ?? '', amount, reference, email: user?.email ?? '' })
+    : t('checkout.receiptMessage', { amount, reference, email: user?.email ?? '' });
 
   return (
     <div className="rounded-[1.75rem] bg-white p-6 shadow-book ring-1 ring-ink/5 sm:p-8">
-      <h1 className="text-center font-heading-auto text-2xl font-bold text-ink">{t('checkout.manualTitle')}</h1>
+      <h1 className="text-center font-heading-auto text-2xl font-bold text-ink">
+        {upgrade ? t('checkout.upgradeTitle', { package: packageName ?? '' }) : t('checkout.manualTitle')}
+      </h1>
       <p className="mt-2 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1 text-xs font-medium text-ink/80">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold-600" />
@@ -197,7 +202,7 @@ function ManualCheckout({ order, instructions }: { order: OrderDto; instructions
 
       <a href={whatsappLink(receiptText)} target="_blank" rel="noreferrer" className="mt-6 block">
         <Button size="lg" className="w-full bg-[#1f9d55] hover:bg-[#188a49]">
-          {t('checkout.sendReceipt')}
+          {upgrade ? t('checkout.sendUpgradeRequest') : t('checkout.sendReceipt')}
         </Button>
       </a>
 
