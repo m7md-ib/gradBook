@@ -9,6 +9,7 @@ import { useThemes } from '@/hooks/useCatalog';
 import { useNotebookStats } from '@/hooks/useNotebook';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PlanBadge } from '@/components/dashboard/PlanLock';
+import { UpgradeCard } from '@/components/dashboard/UpgradeCard';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { NotebookDto } from '@/types/api';
@@ -167,6 +168,8 @@ export default function DashboardOverviewPage() {
           </Link>
         </motion.div>
       )}
+
+      <UpgradeCard notebook={notebook} />
 
       {/* ── Stats ────────────────────────────────────────────────────── */}
       <section>
