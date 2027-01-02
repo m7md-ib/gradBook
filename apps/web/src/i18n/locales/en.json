@@ -284,7 +284,21 @@
     "imagePosY": "Move up / down",
     "imageOverlay": "Darken photo (so text stands out)",
     "resetCoverStyle": "Reset to default style",
-    "stepOf": "Step {{current}} of {{total}}"
+    "stepOf": "Step {{current}} of {{total}}",
+    "packageHeading": "Last step: activate your notebook",
+    "packageSaved": "Your notebook is saved.",
+    "packageWhy": "Pick a package so the link works and messages start coming in.",
+    "packageTapHint": "Tap the package you want",
+    "packageMore": "and {{count}} more",
+    "packageLess": "Less",
+    "packageNextFree": "⚡ Your notebook goes live right away, with its link and QR code.",
+    "packageNextPaid": "💳 Next you will see the CliQ transfer details. We activate your notebook once we confirm the transfer, usually within a few hours.",
+    "packageContinuePaid": "Continue to payment · {{price}}",
+    "packagePickFirst": "Pick a package first",
+    "classTitle": "Class name",
+    "classTitlePlaceholder": "e.g. Computer Engineering Class of 2027",
+    "classHint": "You start with your own name. After activation you add your classmates from the dashboard (up to 60). Each gets their own page, and visitors choose who they are writing to.",
+    "infoFullNameClass": "Your name (the first graduate in the class)"
   },
   "notebook": {
     "openButton": "Open the notebook",
@@ -399,10 +413,10 @@
     "reportsTitle": "Reports",
     "noReports": "No reports",
     "dismiss": "Dismiss",
-    "bannerDraft": "Your notebook isn't active yet — complete the payment to activate and share it.",
+    "bannerDraft": "Your notebook isn't active yet. Pick a package so its link works.",
     "bannerAwaitingPayment": "Waiting for payment confirmation on order {{reference}}.",
     "bannerExpired": "Your notebook has expired — renew it so visitors can open it again.",
-    "completePayment": "Complete payment",
+    "completePayment": "Activate notebook",
     "viewPaymentDetails": "View payment details",
     "renewNow": "Renew now",
     "deleteMessageConfirm": "Delete the message from {{name}} permanently?",
@@ -449,7 +463,8 @@
     "qrPrintTip": "Print it on a card or display it at the graduation party",
     "gallerySubtitle": "Memory photos shown at the end of the notebook",
     "galleryEmpty": "No photos in the gallery yet",
-    "timelineSubtitle": "Milestones of your university journey, on their own page"
+    "timelineSubtitle": "Milestones of your university journey, on their own page",
+    "switchNotebook": "Your notebooks ({{count}})"
   },
   "admin": {
     "title": "Admin panel",

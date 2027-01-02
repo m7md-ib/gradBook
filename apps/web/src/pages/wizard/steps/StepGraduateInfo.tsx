@@ -16,11 +16,13 @@ export function StepGraduateInfo({
   submitting,
 }: {
   value: WizardState;
-  onSubmit: (notebookType: 'individual' | 'class', info: GraduateInfoInput) => Promise<void>;
+  onSubmit: (notebookType: 'individual' | 'class', info: GraduateInfoInput, classTitle?: string) => Promise<void>;
   submitting: boolean;
 }) {
   const { t } = useTranslation();
   const [notebookType, setNotebookType] = useState<'individual' | 'class'>(value.notebookType);
+  const [classTitle, setClassTitle] = useState(value.classTitle ?? '');
+  const isClass = notebookType === 'class';
 
   const {
     register,
@@ -41,7 +43,7 @@ export function StepGraduateInfo({
 
   async function submit(values: GraduateInfoInput) {
     try {
-      await onSubmit(notebookType, values);
+      await onSubmit(notebookType, values, isClass ? classTitle.trim() || undefined : undefined);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -73,7 +75,24 @@ export function StepGraduateInfo({
         </div>
       </div>
 
-      <Input label={t('wizard.infoFullName') ?? undefined} required error={errors.fullName?.message} {...register('fullName')} />
+      {isClass && (
+        <div className="flex flex-col gap-2">
+          <Input
+            label={t('wizard.classTitle') ?? undefined}
+            placeholder={t('wizard.classTitlePlaceholder') ?? undefined}
+            value={classTitle}
+            maxLength={160}
+            onChange={(e) => setClassTitle(e.target.value)}
+          />
+          <p className="rounded-xl bg-gold-50 p-3 text-xs leading-relaxed text-ink/70">💡 {t('wizard.classHint')}</p>
+        </div>
+      )}
+      <Input
+        label={(isClass ? t('wizard.infoFullNameClass') : t('wizard.infoFullName')) ?? undefined}
+        required
+        error={errors.fullName?.message}
+        {...register('fullName')}
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label={t('wizard.infoInstitution') ?? undefined}

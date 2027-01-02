@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { useMyNotebooks, useNotebookStats } from '@/hooks/useNotebook';
+import { getCurrentNotebookId, setCurrentNotebookId } from '@/lib/currentNotebook';
 import { useMyOrders } from '@/hooks/useCommerce';
 import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -75,7 +76,12 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: notebooks, isLoading } = useMyNotebooks();
-  const notebook = notebooks?.[0];
+  const [chosenId, setChosenId] = useState(getCurrentNotebookId);
+  const notebook = notebooks?.find((n) => n.id === chosenId) ?? notebooks?.[0];
+  const switchTo = (id: string) => {
+    setCurrentNotebookId(id);
+    setChosenId(id);
+  };
   const { data: stats } = useNotebookStats(notebook?.id);
   const [moreOpen, setMoreOpen] = useState(false);
   // Captured per render so the page fading out keeps showing its own content.
@@ -112,10 +118,13 @@ export default function DashboardLayout() {
           </Link>
           <div className="relative mt-5 flex items-center gap-3">
             <NotebookAvatar notebook={notebook} className="ring-white/30" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{name}</div>
               <StatusChip status={notebook.status} className="mt-1" />
             </div>
+          </div>
+          <div className="relative">
+            <NotebookSwitcher notebooks={notebooks ?? []} currentId={notebook.id} onChange={switchTo} tone="dark" />
           </div>
         </div>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
@@ -169,7 +178,10 @@ export default function DashboardLayout() {
           <NotebookAvatar notebook={notebook} className="h-9 w-9" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold text-ink">{name}</div>
-            <StatusChip status={notebook.status} />
+            <div className="flex items-center gap-2">
+              <StatusChip status={notebook.status} />
+              <NotebookSwitcher notebooks={notebooks ?? []} currentId={notebook.id} onChange={switchTo} tone="light" />
+            </div>
           </div>
           <a
             href={`/d/${notebook.slug}`}
@@ -371,5 +383,46 @@ function PaymentBanner({ notebookId, status }: { notebookId: string; status: str
         )}
       </div>
     </div>
+  );
+}
+
+/** Only for owners with more than one notebook: picks which one the dashboard shows. */
+function NotebookSwitcher({
+  notebooks,
+  currentId,
+  onChange,
+  tone,
+}: {
+  notebooks: NotebookDto[];
+  currentId: string;
+  onChange: (id: string) => void;
+  tone: 'dark' | 'light';
+}) {
+  const { t } = useTranslation();
+  if (notebooks.length < 2) return null;
+  const label = (n: NotebookDto) => (n.type === 'class' ? n.title : n.graduates?.[0]?.fullName) ?? n.title ?? n.slug;
+  return (
+    <label
+      className={cn(
+        'relative mt-3 flex items-center gap-1.5 rounded-xl text-xs font-semibold',
+        tone === 'dark' ? 'bg-white/10 px-3 py-2 text-white ring-1 ring-white/20' : 'mt-0 bg-ink/5 px-2 py-0.5 text-ink/70',
+      )}
+    >
+      <Icon name="book" className="h-3.5 w-3.5 shrink-0" />
+      <span className="truncate">{t('dashboard.switchNotebook', { count: notebooks.length })}</span>
+      <Icon name="chevron" className="h-3 w-3 shrink-0 rotate-90" />
+      <select
+        value={currentId}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        aria-label={t('dashboard.switchNotebook', { count: notebooks.length })}
+      >
+        {notebooks.map((n) => (
+          <option key={n.id} value={n.id}>
+            {label(n)} · {t(`dashboard.status.${n.status}`, n.status)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

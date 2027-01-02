@@ -284,7 +284,21 @@
     "imagePosY": "تحريك فوق / تحت",
     "imageOverlay": "تعتيم الصورة (عشان تبيّن الكتابة)",
     "resetCoverStyle": "إرجاع التنسيق الافتراضي",
-    "stepOf": "الخطوة {{current}} من {{total}}"
+    "stepOf": "الخطوة {{current}} من {{total}}",
+    "packageHeading": "آخر خطوة: فعّل دفترك",
+    "packageSaved": "دفترك محفوظ.",
+    "packageWhy": "اختار باقة عشان يشتغل الرابط وتبلّش توصلك الرسائل.",
+    "packageTapHint": "اكبس على الباقة اللي بدك إياها",
+    "packageMore": "و{{count}} مزايا كمان",
+    "packageLess": "أقل",
+    "packageNextFree": "⚡ بيتفعّل دفترك فورًا، وبتاخد الرابط ورمز الـQR على طول.",
+    "packageNextPaid": "💳 الخطوة الجاية بتشوف تفاصيل التحويل عبر CliQ. بعد ما نأكد الاستلام بنفعّل دفترك، عادةً خلال ساعات.",
+    "packageContinuePaid": "تابع للدفع · {{price}}",
+    "packagePickFirst": "اختار باقة أول",
+    "classTitle": "اسم الدفعة",
+    "classTitlePlaceholder": "مثال: دفعة هندسة الحاسوب 2027",
+    "classHint": "بتبلّش بإسمك، وبعد التفعيل بتضيف زملاءك بالدفعة من لوحة التحكم (لحد 60 متخرج). كل واحد إله صفحته، والزوار بيختاروا لمين بدهم يكتبوا.",
+    "infoFullNameClass": "اسمك (أول متخرج بالدفعة)"
   },
   "notebook": {
     "openButton": "افتح الدفتر",
@@ -399,10 +413,10 @@
     "reportsTitle": "البلاغات",
     "noReports": "لا توجد بلاغات",
     "dismiss": "تجاهل",
-    "bannerDraft": "دفترك غير مفعّل بعد — أكمل الدفع لتفعيله ومشاركته.",
+    "bannerDraft": "دفترك مش مفعّل لسا. اختار باقة عشان يشتغل الرابط.",
     "bannerAwaitingPayment": "بانتظار تأكيد الدفع لطلبك رقم {{reference}}.",
     "bannerExpired": "انتهت صلاحية دفترك — جدّد الاشتراك ليعود متاحاً للزوار.",
-    "completePayment": "أكمل الدفع",
+    "completePayment": "فعّل دفترك",
     "viewPaymentDetails": "عرض تفاصيل الدفع",
     "renewNow": "جدّد الآن",
     "deleteMessageConfirm": "حذف رسالة {{name}} نهائياً؟",
@@ -449,7 +463,8 @@
     "qrPrintTip": "اطبعه على كرت أو حطه بحفلة التخرج",
     "gallerySubtitle": "صور الذكريات اللي بتظهر بآخر الدفتر",
     "galleryEmpty": "لسا ما في صور بالمعرض",
-    "timelineSubtitle": "محطات رحلتك الجامعية، بتظهر بصفحة خاصة بالدفتر"
+    "timelineSubtitle": "محطات رحلتك الجامعية، بتظهر بصفحة خاصة بالدفتر",
+    "switchNotebook": "دفاترك ({{count}})"
   },
   "admin": {
     "title": "لوحة الإدارة",
