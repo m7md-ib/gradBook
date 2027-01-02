@@ -20,7 +20,7 @@ export function useSetUserBlocked() {
 export function useAdminNotebooks(page: number, status?: string) {
   return useQuery({
     queryKey: ['admin', 'notebooks', page, status],
-    queryFn: () => adminEndpoints.notebooks(page, 20, status),
+    queryFn: () => adminEndpoints.notebooks(page, 50, status),
   });
 }
 
