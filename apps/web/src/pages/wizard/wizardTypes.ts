@@ -27,6 +27,8 @@ export interface WizardState {
   graduateId: string | null;
   slug: string | null;
   notebookType: 'individual' | 'class';
+  /** Class notebooks only: the batch's name, e.g. "دفعة هندسة الحاسوب 2027". */
+  classTitle?: string;
   themeSlug: string | null;
   themeCategorySlug: string | null;
   graduate: WizardGraduateInfo;

@@ -18,6 +18,7 @@ import { StepPreview } from './steps/StepPreview';
 import { StepPackage } from './steps/StepPackage';
 import { WIZARD_STEPS, type WizardState } from './wizardTypes';
 import { cn } from '@/lib/cn';
+import { setCurrentNotebookId } from '@/lib/currentNotebook';
 
 const INITIAL_STATE: WizardState = {
   notebookId: null,
@@ -56,8 +57,8 @@ export default function CreateWizardPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  async function handleInfoSubmit(notebookType: 'individual' | 'class', info: GraduateInfoInput) {
-    setWizard((w) => ({ ...w, notebookType, graduate: info }));
+  async function handleInfoSubmit(notebookType: 'individual' | 'class', info: GraduateInfoInput, classTitle?: string) {
+    setWizard((w) => ({ ...w, notebookType, graduate: info, classTitle }));
     goTo(1);
   }
 
@@ -65,10 +66,18 @@ export default function CreateWizardPage() {
     if (!wizard.themeSlug) return;
     try {
       const result = await createNotebook.mutateAsync({
-        notebook: { type: wizard.notebookType, themeSlug: wizard.themeSlug },
+        notebook: {
+          type: wizard.notebookType,
+          themeSlug: wizard.themeSlug,
+          ...(wizard.notebookType === 'class' && wizard.classTitle && wizard.classTitle.length >= 2
+            ? { title: wizard.classTitle }
+            : {}),
+        },
         graduate: wizard.graduate,
       });
       setWizard((w) => ({ ...w, notebookId: result.notebook.id, graduateId: result.graduate.id, slug: result.notebook.slug }));
+      // The dashboard should open on the notebook just made, not an older one.
+      setCurrentNotebookId(result.notebook.id);
       goTo(2);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
