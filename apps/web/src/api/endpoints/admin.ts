@@ -1,6 +1,14 @@
 import { apiClient } from '../client';
 import type { AdminOrderDto, NotebookDto, OrderDto, Package, Paginated, ReportDto, Theme, CoverTemplate } from '@/types/api';
 
+/** A notebook as the admin list shows it: who owns it and where it stands. */
+export interface AdminNotebookDto extends NotebookDto {
+  owner: { email: string; fullName: string } | null;
+  latestOrder: { status: 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded'; packageNameAr: string; packageSlug: string } | null;
+  paidPackageNameAr: string | null;
+  messageCount: number;
+}
+
 export interface AdminUser {
   id: string;
   fullName: string;
@@ -40,8 +48,8 @@ export const adminEndpoints = {
     const { data } = await apiClient.patch<{ user: AdminUser }>(`/api/admin/users/${id}/block`, { blocked });
     return data.user;
   },
-  async notebooks(page = 1, pageSize = 20, status?: string): Promise<Paginated<NotebookDto>> {
-    const { data } = await apiClient.get<Paginated<NotebookDto>>('/api/admin/notebooks', {
+  async notebooks(page = 1, pageSize = 50, status?: string): Promise<Paginated<AdminNotebookDto>> {
+    const { data } = await apiClient.get<Paginated<AdminNotebookDto>>('/api/admin/notebooks', {
       params: { page, pageSize, status },
     });
     return data;

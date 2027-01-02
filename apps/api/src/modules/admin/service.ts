@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, count, desc, eq, gt, ilike, isNull, ne, or, sql, sum } from 'drizzle-orm';
+import { and, count, desc, eq, gt, ilike, inArray, isNull, ne, or, sql, sum } from 'drizzle-orm';
 import type { PaginationQuery, ThemeCategory } from '@daftar/shared';
 import { paginate, slugify } from '@daftar/shared';
 import { db } from '../../db/client.js';
@@ -182,7 +182,45 @@ export async function listNotebooks(pagination: PaginationQuery, status?: string
     limit: pagination.pageSize,
     offset: (pagination.page - 1) * pagination.pageSize,
   });
-  return paginate(items, pagination.page, pagination.pageSize, Number(total));
+
+  // Where each notebook stands commercially (no package picked, waiting on a
+  // transfer, paid) and how much it is used, so the admin sees every signup,
+  // not only the ones that reached the orders page.
+  const ids = items.map((n) => n.id);
+  const orderRows = ids.length
+    ? await db
+        .select({
+          notebookId: orders.notebookId,
+          status: orders.status,
+          createdAt: orders.createdAt,
+          packageNameAr: packages.nameAr,
+          packageSlug: packages.slug,
+        })
+        .from(orders)
+        .innerJoin(packages, eq(orders.packageId, packages.id))
+        .where(inArray(orders.notebookId, ids))
+        .orderBy(desc(orders.createdAt))
+    : [];
+  const messageRows = ids.length
+    ? await db
+        .select({ notebookId: messages.notebookId, total: count() })
+        .from(messages)
+        .where(inArray(messages.notebookId, ids))
+        .groupBy(messages.notebookId)
+    : [];
+
+  const withState = items.map((nb) => {
+    const own = orderRows.filter((o) => o.notebookId === nb.id);
+    const paid = own.find((o) => o.status === 'paid');
+    const latest = own[0];
+    return {
+      ...nb,
+      latestOrder: latest ? { status: latest.status, packageNameAr: latest.packageNameAr, packageSlug: latest.packageSlug } : null,
+      paidPackageNameAr: paid?.packageNameAr ?? null,
+      messageCount: Number(messageRows.find((m) => m.notebookId === nb.id)?.total ?? 0),
+    };
+  });
+  return paginate(withState, pagination.page, pagination.pageSize, Number(total));
 }
 
 export async function forceNotebookStatus(
